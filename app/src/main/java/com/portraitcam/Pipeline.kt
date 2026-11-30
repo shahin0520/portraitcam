@@ -260,21 +260,20 @@ object Pipeline {
                 ch2 = rr.h
                 passes++
             }
-            if (passes == 0 && m.scale == 1f) {
-                progress("ছবি বড় করা হচ্ছে…")
-                val nw = max(2, (mw * up).toInt() and 1.inv())
-                val nh = max(2, (mh * up).toInt() and 1.inv())
-                cx = lanczos(cx, mw, mh, nw, nh)
-                cw2 = nw
-                ch2 = nh
-            }
-            if (max(cw2, ch2) > 4000) {
-                val sc = 4000f / max(cw2, ch2)
-                val nw = max(2, (cw2 * sc).toInt() and 1.inv())
-                val nh = max(2, (ch2 * sc).toInt() and 1.inv())
-                cx = lanczos(cx, cw2, ch2, nw, nh)
-                cw2 = nw
-                ch2 = nh
+            // Keep the processed zoom photo at the camera frame's effective output size.
+            // The AI x4 pass may stop below the requested 5x crop scale (e.g. 3200x2400);
+            // resize to the sensor-frame dimensions instead of silently saving fewer pixels.
+            val desiredW0 = max(2, (mw * up).toInt() and 1.inv())
+            val desiredH0 = max(2, (mh * up).toInt() and 1.inv())
+            val outputLimit = min(4000f, max(sw0, sh0).toFloat())
+            val outputScale = min(1f, outputLimit / max(desiredW0, desiredH0).toFloat())
+            val targetW = max(2, (desiredW0 * outputScale).toInt() and 1.inv())
+            val targetH = max(2, (desiredH0 * outputScale).toInt() and 1.inv())
+            if (cw2 != targetW || ch2 != targetH) {
+                progress("সেন্সরের আউটপুট মাপ ধরে রাখা হচ্ছে…")
+                cx = lanczos(cx, cw2, ch2, targetW, targetH)
+                cw2 = targetW
+                ch2 = targetH
             }
             px0 = cx
             mw = cw2
