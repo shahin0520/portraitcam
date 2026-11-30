@@ -899,7 +899,7 @@ class MainActivity : AppCompatActivity() {
             }
             val quickUri = try { quick.get(30, TimeUnit.SECONDS) } catch (e: Throwable) { null }
             val uri = if (quickUri != null) {
-                contentResolver.openOutputStream(quickUri, "wt")!!.use { bmp.compress(Bitmap.CompressFormat.JPEG, 96, it) }
+                contentResolver.openOutputStream(quickUri, "wt")!!.use { bmp.compress(Bitmap.CompressFormat.JPEG, 98, it) }
                 quickUri
             } else save(bmp)
             val outputSize = "${bmp.width}×${bmp.height}"
