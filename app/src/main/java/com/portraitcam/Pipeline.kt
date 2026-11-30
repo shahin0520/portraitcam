@@ -259,8 +259,24 @@ object Pipeline {
             var cw2 = mw
             var ch2 = mh
             var passes = 0
+            // Long-range digital zoom must receive an actual learned-detail pass even
+            // when the fused crop is already wider than 1500 px. Previously the loop
+            // skipped AI on 5x (the fused crop was ~1600 px) and only Lanczos-enlarged it.
+            // Run one Real-ESRGAN pass first; aiUpscale internally bounds its input to
+            // 1 MP, then returns a 4x reconstruction which is fitted to the sensor frame.
+            if (p.ai > 0 && sr != null) {
+                val learned = aiUpscale(cx, cw2, ch2, p.ai, sr, 75, progress)
+                if (learned != null) {
+                    cx = learned.px
+                    cw2 = learned.w
+                    ch2 = learned.h
+                    passes++
+                }
+            }
+            // If AI was disabled/unavailable or still too small, use additional bounded
+            // passes only for genuinely tiny crops; never upscale blindly without a cap.
             while (max(cw2, ch2) < 1500 && passes < 3) {
-                val rr = aiUpscale(cx, cw2, ch2, 2, sr!!, 40, progress) ?: break
+                val rr = aiUpscale(cx, cw2, ch2, p.ai.coerceAtLeast(1), sr!!, 40, progress) ?: break
                 cx = rr.px
                 cw2 = rr.w
                 ch2 = rr.h
