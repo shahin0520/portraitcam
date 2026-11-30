@@ -308,6 +308,25 @@ object Pipeline {
                 mh = nh
             }
         } else if (m.scale > 1f) {
+            // 2x/3x SR can produce fewer pixels than the camera's full JPEG
+            // because the sub-pixel fusion canvas is capped for memory.
+            // Restore the full sensor-frame output dimensions after fusion;
+            // use the AI model when enabled, then resample precisely to target.
+            val targetW = sw0 and 1.inv()
+            val targetH = sh0 and 1.inv()
+            if (mw != targetW || mh != targetH) {
+                progress("2x/3x জুমের পূর্ণ রেজোলিউশন তৈরি হচ্ছে…")
+                val aiResult = if (p.ai == 2 && sr != null) {
+                    aiUpscale(px0, mw, mh, p.ai, sr, 35, progress)
+                } else null
+                if (aiResult != null) {
+                    px0 = lanczos(aiResult.px, aiResult.w, aiResult.h, targetW, targetH)
+                } else {
+                    px0 = lanczos(px0, mw, mh, targetW, targetH)
+                }
+                mw = targetW
+                mh = targetH
+            }
             note = "সুপার-রেজোলিউশন জুম হয়েছে (${m.used}টা ছবি মিলিয়ে)"
         } else if (p.ai > 0 && up <= 1.01f) {
             note = "জুম (১.০৫x-এর বেশি) করলে সুপার-রেজোলিউশন/AI চলে"
