@@ -338,14 +338,10 @@ object Pipeline {
             val targetH = sh0 and 1.inv()
             if (mw != targetW || mh != targetH) {
                 progress("2x/3x জুমের পূর্ণ রেজোলিউশন তৈরি হচ্ছে…")
-                val aiResult = if (p.ai == 2 && sr != null) {
-                    aiUpscale(px0, mw, mh, p.ai, sr, 35, progress)
-                } else null
-                if (aiResult != null) {
-                    px0 = lanczos(aiResult.px, aiResult.w, aiResult.h, targetW, targetH)
-                } else {
-                    px0 = lanczos(px0, mw, mh, targetW, targetH)
-                }
+                // Keep real sub-pixel samples from multi-frame SR. Sending this
+                // large fused image through the 1 MP AI tile budget would downsample
+                // recovered detail before enlarging it again on 2x/3x.
+                px0 = lanczos(px0, mw, mh, targetW, targetH)
                 mw = targetW
                 mh = targetH
             }
