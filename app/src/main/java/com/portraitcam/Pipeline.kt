@@ -356,10 +356,10 @@ object Pipeline {
         if (!p.native) tonemap(px, w, h, hdrSingle2, p.night)
         val dk = p.detail / 100f
         val core = (0.8f * sigma + 2f).toInt().coerceIn(2, 10)
-        var amt = if (p.native) 0.5f else if (z > 1.4f) 0.28f + dk * 0.42f else 0.4f + dk * 0.8f
+        var amt = if (p.native) 0.5f else if (z > 1.4f) 0.40f + dk * 0.58f else 0.44f + dk * 0.82f
         amt = if (aiDone) amt * 0.5f else amt * (1f + 0.025f * (z - 1f)).coerceAtMost(1.12f) * (if (m.scale > 1f) 1.05f else 1f)
         // অতিরিক্ত sharpening নয়েজ ও JPEG ব্লককে আরও স্পষ্ট করে; zoom-এ clarity কম রাখি.
-        val ck = if (p.native) dk * 0.15f else dk * (if (z > 1.4f) 0.16f else 0.3f) * (if (aiDone) 0.6f else 1f)
+        val ck = if (p.native) dk * 0.15f else dk * (if (z > 1.4f) 0.22f else 0.34f) * (if (aiDone) 0.72f else 1f)
         progress("ডিটেইলস বাড়ানো হচ্ছে…")
         clarity(px, w, h, ck)
         sharpen2(px, w, h, amt, core)
@@ -1757,8 +1757,9 @@ object Pipeline {
         if (w < 16 || h < 16) return
         val s = sigma.coerceIn(0.6f, 14f)
         chromaDenoise(px, w, h, s)
-        if (s >= 1.8f) lumaDenoise(px, w, h, s)
-        if (s > 6f) lumaDenoise(px, w, h, s * 0.8f)
+        // A light edge-aware luma pass also helps daylight digital zoom.
+        if (s >= 1.35f) lumaDenoise(px, w, h, max(1.8f, s))
+        if (s > 6f) lumaDenoise(px, w, h, s * 0.65f)
     }
 
     private fun chromaDenoise(px: IntArray, w: Int, h: Int, s: Float) {
@@ -1882,7 +1883,9 @@ object Pipeline {
     }
 
     // ধারালো করা (৩x৩), নয়েজের মাপ অনুযায়ী ছোট দানা বাদ দিয়ে
+    // Luma-only edge-aware sharpening avoids colour halos and chroma-noise amplification.
     private fun sharpen2(px: IntArray, w: Int, h: Int, amt: Float, core: Int) {
+        if (amt <= 0.02f || w < 3 || h < 3) return
         val k = (amt * 256f).toInt()
         parallelBands(h, 64) { y0, y1 ->
             var prev = IntArray(w)
@@ -1896,21 +1899,21 @@ object Pipeline {
                 val base = y * w
                 for (x in 1 until w - 1) {
                     val c = cur[x]
-                    val a1 = prev[x - 1]; val a2 = prev[x]; val a3 = prev[x + 1]
-                    val b1 = cur[x - 1]; val b3 = cur[x + 1]
-                    val c1 = next[x - 1]; val c2 = next[x]; val c3 = next[x + 1]
-                    val ar = (((a1 shr 16) and 255) + ((a2 shr 16) and 255) + ((a3 shr 16) and 255) +
-                        ((b1 shr 16) and 255) + ((b3 shr 16) and 255) +
-                        ((c1 shr 16) and 255) + ((c2 shr 16) and 255) + ((c3 shr 16) and 255)) shr 3
-                    val ag = (((a1 shr 8) and 255) + ((a2 shr 8) and 255) + ((a3 shr 8) and 255) +
-                        ((b1 shr 8) and 255) + ((b3 shr 8) and 255) +
-                        ((c1 shr 8) and 255) + ((c2 shr 8) and 255) + ((c3 shr 8) and 255)) shr 3
-                    val ab = ((a1 and 255) + (a2 and 255) + (a3 and 255) + (b1 and 255) + (b3 and 255) +
-                        (c1 and 255) + (c2 and 255) + (c3 and 255)) shr 3
-                    val nr = sh2((c shr 16) and 255, ar, k, core)
-                    val ng = sh2((c shr 8) and 255, ag, k, core)
-                    val nb = sh2(c and 255, ab, k, core)
-                    px[base + x] = (0xFF shl 24) or (nr shl 16) or (ng shl 8) or nb
+                    val avg = (
+                        lum(prev[x - 1]) + lum(prev[x]) + lum(prev[x + 1]) +
+                        lum(cur[x - 1]) + lum(cur[x + 1]) +
+                        lum(next[x - 1]) + lum(next[x]) + lum(next[x + 1])
+                    ) shr 3
+                    val d = lum(c) - avg
+                    val ad = abs(d)
+                    if (ad > core) {
+                        val amount = min(((ad - core) * k) shr 9, 20)
+                        val delta = if (d > 0) amount else -amount
+                        val r = (((c shr 16) and 255) + delta).coerceIn(0, 255)
+                        val g = (((c shr 8) and 255) + delta).coerceIn(0, 255)
+                        val b = ((c and 255) + delta).coerceIn(0, 255)
+                        px[base + x] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
                 }
                 val t = prev
                 prev = cur
