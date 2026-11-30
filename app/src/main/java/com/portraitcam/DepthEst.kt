@@ -22,6 +22,18 @@ class DepthEst(private val ctx: Context) {
         }
     }
 
+    // Warm the depth model before the first portrait capture.
+    fun warmUp() {
+        var b: Bitmap? = null
+        try {
+            b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888)
+            estimate(b)
+        } catch (e: Throwable) {
+        } finally {
+            b?.recycle()
+        }
+    }
+
     // রিটার্ন: 256x256, মান ০..১ (১ = সবচেয়ে কাছে)। না পারলে null
     @Synchronized
     fun estimate(bmp: Bitmap): FloatArray? {
