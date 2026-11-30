@@ -326,7 +326,11 @@ class MainActivity : AppCompatActivity() {
         applyLook()
         updateTop()
         updateModeUi()
-        miscExec.execute { Pipeline.warmUp(); try { sr.load("sr_hq.tflite") } catch (e: Throwable) { } }
+        miscExec.execute {
+            Pipeline.warmUp()
+            try { depthEst.warmUp() } catch (e: Throwable) { }
+            try { sr.load("sr_hq.tflite") } catch (e: Throwable) { }
+        }
         if (cameraGranted()) startCamera() else permLauncher.launch(Manifest.permission.CAMERA)
     }
 
