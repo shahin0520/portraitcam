@@ -605,8 +605,11 @@ class MainActivity : AppCompatActivity() {
                 // সুপার-রেজোলিউশন জুম: কয়েকটা ছবি, হাতের কাঁপুনি কাজে লাগানো
                 // সব টেলি জুমে একই sub-pixel multi-frame SR pipeline ব্যবহার
                 // 5x-এ বেশি frame: moving subject থাকলে alignment/ghost rejection খারাপ frame বাদ দেবে।
-                val burstCount = if (zoom >= 4f) (if (fast) 5 else 7)
-                    else if (fast) 4 else (if (nrMode == 2) 6 else 5)
+                val burstCount = when {
+                    zoom >= 4f -> if (fast) 7 else 9       // 5x: বেশি ফ্রেম, নড়া ফ্রেম বাদ যাবে
+                    zoom >= 2.7f -> if (fast) 6 else 8     // 3x: বেশি sub-pixel sample
+                    else -> if (fast) 5 else 7             // 2x: মুখের ডিটেইল + noise reduction
+                }
                 evs = List(burstCount) { 0 }
                 merge = 3
             } else if (fast) {
@@ -705,14 +708,14 @@ class MainActivity : AppCompatActivity() {
                     }
                 })
             }
-            val delay = if (merge == 2) 300L else if (merge == 3 && zoom >= 4f) 55L else 30L
+            val delay = if (merge == 2) 300L else if (merge == 3) 75L else 40L
             if (setEv != null) setEv.addListener({ main.postDelayed(go, delay) }, mainEx)
             else main.postDelayed(go, delay)
         }
 
         if (soft) {
             val zf = try { cam.cameraControl.setZoomRatio(1f) } catch (e: Throwable) { null }
-            if (zf != null) zf.addListener({ main.postDelayed({ next(0) }, 120) }, mainEx)
+            if (zf != null) zf.addListener({ main.postDelayed({ next(0) }, 180) }, mainEx)
             else next(0)
         } else {
             next(0)
