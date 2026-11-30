@@ -265,7 +265,7 @@ object Pipeline {
             // resize to the sensor-frame dimensions instead of silently saving fewer pixels.
             val desiredW0 = max(2, (mw * up).toInt() and 1.inv())
             val desiredH0 = max(2, (mh * up).toInt() and 1.inv())
-            val outputLimit = min(4000f, max(sw0, sh0).toFloat())
+            val outputLimit = max(sw0, sh0).toFloat()
             val outputScale = min(1f, outputLimit / max(desiredW0, desiredH0).toFloat())
             val targetW = max(2, (desiredW0 * outputScale).toInt() and 1.inv())
             val targetH = max(2, (desiredH0 * outputScale).toInt() and 1.inv())
