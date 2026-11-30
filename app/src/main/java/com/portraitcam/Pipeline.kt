@@ -216,8 +216,14 @@ object Pipeline {
         val kb = brighten(m.px, m.w, m.h, p.bright, meanL)
         val zz = z
         val up = if (zz > 1.01f) min(zz, max(5f, 1600f / max(m.w, m.h))) else 1f
-        val hiZoom = zz > 3.5f && p.ai != 0 && sr != null
-        val useAi = p.ai == 2 && sr != null && up > 1.01f && m.scale == 1f && !hiZoom
+        // 2x-5x crops already contain valuable native sensor pixels. The old
+        // 1 MP AI input cap downsampled those crops before x4 reconstruction,
+        // often throwing away real detail and then enlarging synthetic pixels.
+        // Keep 2x/3x/5x on native crop + multi-frame fusion; reserve learned
+        // reconstruction for genuinely long-range zoom where the crop is small.
+        val hiZoom = zz > 5.5f && p.ai != 0 && sr != null
+        val useAi = p.ai == 2 && sr != null && up > 1.01f &&
+            m.scale == 1f && zz > 5.5f && !hiZoom
         val sigma0 = estimateSigma(m.px, m.w, m.h)
         var sigma = sigma0 * (1f + p.nrBoost * 2f).coerceIn(0.5f, 1.8f)
         // টেলি ক্রপে noise দৃশ্যমান বেশি হয়; খুব কম σ হলে লুমা denoise একেবারেই চলত না.
