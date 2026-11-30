@@ -609,10 +609,12 @@ class MainActivity : AppCompatActivity() {
                 // সুপার-রেজোলিউশন জুম: কয়েকটা ছবি, হাতের কাঁপুনি কাজে লাগানো
                 // সব টেলি জুমে একই sub-pixel multi-frame SR pipeline ব্যবহার
                 // 5x-এ বেশি frame: moving subject থাকলে alignment/ghost rejection খারাপ frame বাদ দেবে।
+                // আলাদা optical-quality-style capture profile: higher zoom gets
+                // more sub-pixel samples; QUALITY adds extra frames for fine detail.
                 val burstCount = when {
-                    zoom >= 4f -> if (fast) 7 else 9       // 5x: বেশি ফ্রেম, নড়া ফ্রেম বাদ যাবে
-                    zoom >= 2.7f -> if (fast) 6 else 8     // 3x: বেশি sub-pixel sample
-                    else -> if (fast) 5 else 7             // 2x: মুখের ডিটেইল + noise reduction
+                    zoom >= 4f -> if (fast) 8 else 10       // 5x: strongest fusion profile
+                    zoom >= 2.7f -> if (fast) 7 else 9      // 3x: balanced detail + motion rejection
+                    else -> if (fast) 6 else 8              // 2x: face detail + clean texture
                 }
                 evs = List(burstCount) { 0 }
                 merge = 3
