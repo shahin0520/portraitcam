@@ -182,7 +182,7 @@ object Pipeline {
         if ((p.merge == 1 || p.merge >= 3) && shots.size >= 3) {
             val ranked = shots.map { it to sharpnessScore(it) }.sortedByDescending { it.second }
             val best = ranked.first().second
-            val keep = ranked.filter { it.second >= max(1f, best * 0.48f) }.map { it.first }
+            val keep = ranked.filter { it.second >= max(1f, best * 0.58f) }.map { it.first }
             shotsX = if (keep.size >= 3) keep else ranked.take(3).map { it.first }
         }
         val first = shotsX[0]
@@ -2142,6 +2142,8 @@ object Pipeline {
             if (cur.w != w1 || cur.h != h1) continue
             val cg = gradSmall(cur.px, w1, h1, cf)
             val s1 = findShift(rg, cg, 16, 0, 0)
+            // Reject poorly aligned frames before sub-pixel fusion.
+            if (s1[2] > 900) continue
             val ratio = cf / ff
             val cg2 = gradSmall(cur.px, w1, h1, ff)
             val s2 = findShift(rg2, cg2, 3, s1[0] * ratio, s1[1] * ratio)
@@ -2156,9 +2158,11 @@ object Pipeline {
             used++
         }
         if (used < 2) {
-            val one = Merged(refCrop, cw, ch)
-            one.used = 1
-            return one
+            // If sub-pixel fusion has too few valid frames, fall back to
+            // integer-aligned multi-frame noise reduction rather than a single crop.
+            val fallback = merge(shots, rect, sample, 1, 100)
+            fallback.used = fallback.used.coerceAtLeast(1)
+            return fallback
         }
         val out = IntArray(gw * gh)
         for (gy in 0 until gh) {
