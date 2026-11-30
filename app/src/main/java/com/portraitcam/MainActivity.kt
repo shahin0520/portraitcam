@@ -498,7 +498,7 @@ class MainActivity : AppCompatActivity() {
         // সফটওয়্যার জুমে ImageCapture-কে 1x-এ রাখি। Pipeline নিজেই পূর্ণ
         // সেন্সর JPEG থেকে একবার crop করবে; hardware zoom + software crop
         // একসাথে হলে একই zoom দ্বিগুণ হয়ে detail নষ্ট হয়।
-        val softwareCrop = vz > 1.05f && procMode != 2
+        val softwareCrop = vz > 1.05f
         val camZ = if (softwareCrop) mn else vz.coerceIn(mn, mx)
         camera?.cameraControl?.setZoomRatio(camZ)
         val extra = if (softwareCrop) vz else if (vz > camZ) vz / camZ else 1f
@@ -633,7 +633,7 @@ class MainActivity : AppCompatActivity() {
             evs = listOf(0)
             merge = 0
         }
-        val soft = zoom > 1.05f && pm != 2
+        val soft = zoom > 1.05f
         val params = Params(
             front = lens == CameraSelector.LENS_FACING_FRONT,
             zoom = zoom,
