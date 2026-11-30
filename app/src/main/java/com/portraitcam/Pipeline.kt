@@ -97,10 +97,16 @@ object Pipeline {
 
     // অ্যাপ খোলার সময় একবার চালিয়ে মডেল নামিয়ে রাখা
     fun warmUp() {
+        var b: Bitmap? = null
         try {
-            val b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
-            Tasks.await(subjectSeg.process(InputImage.fromBitmap(b, 0)), 60, TimeUnit.SECONDS)
-        } catch (e: Throwable) { }
+            b = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+            // Warm the exact segmentation model used for portrait masks so its first
+            // real inference does not add model initialization latency after shutter.
+            Tasks.await(segmenter.process(InputImage.fromBitmap(b, 0)), 30, TimeUnit.SECONDS)
+        } catch (e: Throwable) {
+        } finally {
+            b?.recycle()
+        }
     }
 
     // দ্বিতীয় মডেল: ছবির মূল বিষয় (subject) আলাদা করে। না পেলে null
@@ -730,20 +736,14 @@ object Pipeline {
             val mh = m.height
             val conf = FloatArray(mw * mh)
             for (i in conf.indices) conf[i] = buf.float
-            val subj = subjectConf(src, mw, mh)
-            if (subj != null) {
-                var cs = 0f
-                var ci = 0f
-                for (i in conf.indices) { cs += conf[i]; ci += min(conf[i], subj[i]) }
-                // দুই মডেলের মিল নিলে চেয়ার/জালের মতো ভুল অংশ বাদ যায়। বেশি কেটে গেলে বাদ
-                if (ci >= 0.5f * cs) for (i in conf.indices) conf[i] = min(conf[i], subj[i])
-            }
+            // Use one foreground model instead of running a second full ML model.
+            // The guided edge refinement below preserves hair/shoulder boundaries at lower cost.
             cleanMask(conf, mw, mh)
             var sum = 0f
             for (v in conf) sum += v
             if (sum / (mw * mh) < 0.02f) return null
 
-            val gs = 1280f / max(src.width, src.height)
+            val gs = 1024f / max(src.width, src.height)
             val gw = max(16, (src.width * gs).toInt())
             val gh = max(16, (src.height * gs).toInt())
             val pArr = FloatArray(gw * gh)
@@ -765,7 +765,7 @@ object Pipeline {
             gb.getPixels(gp, 0, gw, 0, 0, gw, gh)
             gb.recycle()
             val guide = FloatArray(gw * gh) { lum(gp[it]) / 255f }
-            val q = guidedFilter(guide, pArr, gw, gh, 8, 0.001f)
+            val q = guidedFilter(guide, pArr, gw, gh, 6, 0.001f)
             val out = IntArray(gw * gh)
             for (i in out.indices) {
                 val t = smooth01((q[i] - 0.5f) / 0.25f)
