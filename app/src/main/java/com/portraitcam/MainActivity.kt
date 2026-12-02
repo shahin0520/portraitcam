@@ -605,9 +605,11 @@ class MainActivity : AppCompatActivity() {
             if (mode == 0) {
                 evs = List(if (fast) 4 else 6) { oneEv }
                 merge = 1
-            } else if (zoom > 1.4f && zoomEngine != 0) {
-                // সুপার-রেজোলিউশন জুম: কয়েকটা ছবি, হাতের কাঁপুনি কাজে লাগানো
-                // সব টেলি জুমে একই sub-pixel multi-frame SR pipeline ব্যবহার
+            } else if (zoom > 1.4f && (zoomEngine != 0 || mode == 2)) {
+                // Computational portrait zoom always captures a burst, even when
+                // the optional AI reconstruction toggle is off. Multi-frame fusion
+                // is the detail-preserving capture stage; AI is a separate later stage.
+                // This avoids silently degrading 2x/3x portrait to a single JPEG.
                 // 5x-এ বেশি frame: moving subject থাকলে alignment/ghost rejection খারাপ frame বাদ দেবে।
                 // আলাদা optical-quality-style capture profile: higher zoom gets
                 // more sub-pixel samples; QUALITY adds extra frames for fine detail.
