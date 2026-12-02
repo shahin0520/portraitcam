@@ -1,0 +1,90 @@
+  132838601287312: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601287120: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601289808: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601287888: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601287696: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601290384: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601288464: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601288272: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601290960: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601289040: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  132838601288848: TensorSpec(shape=(), dtype=tf.resource, name=None)
+W0000 00:00:1796221604.114970    2457 tf_tfl_flatbuffer_helpers.cc:425] Ignored output_format.
+W0000 00:00:1796221604.114992    2457 tf_tfl_flatbuffer_helpers.cc:428] Ignored drop_control_dependency.
+I0000 00:00:1796221604.115311    2457 reader.cc:83] Reading SavedModel from: /tmp/tmpau9t8cia
+I0000 00:00:1796221604.117182    2457 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1796221604.117196    2457 reader.cc:147] Reading SavedModel debug info (if present) from: /tmp/tmpau9t8cia
+I0000 00:00:1796221604.132036    2457 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+I0000 00:00:1796221604.134314    2457 loader.cc:237] Restoring SavedModel bundle.
+I0000 00:00:1796221604.228188    2457 loader.cc:221] Running initialization op on SavedModel bundle at path: /tmp/tmpau9t8cia
+I0000 00:00:1796221604.254151    2457 loader.cc:484] SavedModel load for tags { serve }; Status: success: OK. Took 138849 microseconds.
+I0000 00:00:1796221604.280096    2457 dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+E0000 00:00:1796221604.333376    2489 node_def_util.cc:684] NodeDef mentions attribute Truncate which is not in the op definition: Op<name=Identity; signature=input:T -> output:T; attr=T:type> This may be expected if your graph generating binary is newer  than this binary. Unknown attributes will be ignored. NodeDef: {{node unnamed}}
+I0000 00:00:1796221604.410566    2457 flatbuffer_export.cc:4615] Estimated count of arithmetic ops: 20.309 G  ops, equivalently 10.155 G  MACs
+saved app/src/main/assets/sr_fast.tflite
+total 68460
+drwxr-xr-x 2 runner runner     4096 Dec  2 14:26 .
+drwxr-xr-x 5 runner runner     4096 Dec  2 14:26 ..
+-rw-r--r-- 1 runner runner 66338288 Dec  2 14:26 depth.tflite
+-rw-r--r-- 1 runner runner  1272948 Dec  2 14:26 sr_fast.tflite
+-rw-r--r-- 1 runner runner  2482036 Dec  2 14:26 sr_hq.tflite
+* What went wrong:
+> Could not resolve all files for configuration ':classpath'.
+   > Could not resolve org.jetbrains.kotlin:kotlin-reflect:1.9.20.
+      > Could not resolve org.jetbrains.kotlin:kotlin-reflect:1.9.20.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.9.20/kotlin-reflect-1.9.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.9.20/kotlin-reflect-1.9.20.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains.kotlin:kotlin-reflect:1.9.20.
+         > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-reflect/1.9.20/kotlin-reflect-1.9.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.9.20/kotlin-reflect-1.9.20.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains:annotations:13.0.
+      > Could not resolve org.jetbrains:annotations:13.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains:annotations:13.0.
+         > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/annotations/13.0/annotations-13.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:1.9.20.
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:1.9.20.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:1.9.20.
+         > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/1.9.20/kotlin-stdlib-1.9.20.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22.
+         project : > org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:1.9.22
+      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/1.9.22/kotlin-gradle-plugin-1.9.22.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/1.9.22/kotlin-gradle-plugin-1.9.22.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22.
+         > Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugin/1.9.22/kotlin-gradle-plugin-1.9.22.pom
+            > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:1.9.22.
+               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:1.9.22.
+                  > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/1.9.22/kotlin-gradle-plugins-bom-1.9.22.pom'.
+                     > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/1.9.22/kotlin-gradle-plugins-bom-1.9.22.pom'. Received status code 429 from server: Too Many Requests
+               > Could not resolve org.jetbrains.kotlin:kotlin-gradle-plugins-bom:1.9.22.
+                  > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/1.9.22/kotlin-gradle-plugins-bom-1.9.22.pom'.
+                     > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugins-bom/1.9.22/kotlin-gradle-plugins-bom-1.9.22.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0.
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:gradle-settings-api:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools:sdk-common:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools:repository:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:aaptcompiler:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.analytics-library:shared:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.lint:lint-model:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > androidx.databinding:databinding-compiler-common:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.utp:android-test-plugin-host-retention-proto:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:builder:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:builder-model:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:gradle-api:8.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools:sdk-common:31.2.2 > com.android.tools:common:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:builder:8.2.2 > com.android.tools.analytics-library:tracker:31.2.2
+         project : > com.android.application:com.android.application.gradle.plugin:8.2.2 > com.android.tools.build:gradle:8.2.2 > com.android.tools.build:builder:8.2.2 > com.android.tools.build:manifest-merger:31.2.2
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.pom'. Received status code 429 from server: Too Many Requests
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.0.
+         > Could not get resource 'https://plugins.gradle.org/m2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.9.0/kotlin-stdlib-jdk8-1.9.0.pom'. Received status code 429 from server: Too Many Requests
