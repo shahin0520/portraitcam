@@ -230,6 +230,9 @@ object Pipeline {
         // On daylight digital zoom, preserve fine luminance texture; use stronger
         // luma denoise only in genuinely dark scenes where noise is more distracting.
         if (z > 1.4f) sigma = if (p.dark) max(sigma, 2.0f) else min(sigma, 1.7f)
+        // Bright 2x/3x portraits need facial micro-texture, not extra luma smoothing.
+        // Keep chroma cleanup, but stay below denoise()'s luma-filter threshold.
+        if (p.portrait && z in 1.5f..3.5f && !p.dark) sigma = min(sigma, 1.2f)
         if (useAi) sigma *= 0.85f
         if (p.native) sigma = min(sigma, 3f)
         progress("নয়েজ কমানো হচ্ছে…")
@@ -382,8 +385,10 @@ object Pipeline {
         val core = (0.8f * sigma + 2f).toInt().coerceIn(2, 10)
         var amt = if (p.native) 0.5f else if (z > 1.4f) 0.40f + dk * 0.58f else 0.44f + dk * 0.82f
         amt = if (aiDone) amt * 0.5f else amt * (1f + 0.025f * (z - 1f)).coerceAtMost(1.12f) * (if (m.scale > 1f) 1.05f else 1f)
+        // 2x/3x portrait subjects get a restrained extra edge pass after denoise.
+        if (p.portrait && z in 1.5f..3.5f) amt *= 1.10f
         // অতিরিক্ত sharpening নয়েজ ও JPEG ব্লককে আরও স্পষ্ট করে; zoom-এ clarity কম রাখি.
-        val ck = if (p.native) dk * 0.15f else dk * (if (z > 1.4f) 0.22f else 0.34f) * (if (aiDone) 0.72f else 1f)
+        val ck = if (p.native) dk * 0.15f else dk * (if (p.portrait && z in 1.5f..3.5f) 0.28f else if (z > 1.4f) 0.22f else 0.34f) * (if (aiDone) 0.72f else 1f)
         progress("ডিটেইলস বাড়ানো হচ্ছে…")
         clarity(px, w, h, ck)
         sharpen2(px, w, h, amt, core)
@@ -1358,7 +1363,7 @@ object Pipeline {
                         val d = lum(c) - avg
                         val ad = abs(d)
                         if (ad < 3f) continue
-                        val amount = (ad - 3f).coerceAtMost(28f) * 0.22f
+                        val amount = (ad - 3f).coerceAtMost(32f) * 0.28f
                         val delta = (if (d > 0f) amount else -amount).toInt()
                         if (delta == 0) continue
                         val r = (((c shr 16) and 255) + delta).coerceIn(0, 255)
