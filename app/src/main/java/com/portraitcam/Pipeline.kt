@@ -221,7 +221,10 @@ object Pipeline {
         // often throwing away real detail and then enlarging synthetic pixels.
         // Keep 2x/3x/5x on native crop + multi-frame fusion; reserve learned
         // reconstruction for genuinely long-range zoom where the crop is small.
-        val hiZoom = zz > 5.5f && p.ai != 0 && sr != null
+        // Start learned reconstruction at 4x so the requested 5x mode actually
+        // receives the model pass. At 5x the native crop is small enough for the
+        // bounded Real-ESRGAN tile pipeline; 2x/3x keep their fused sensor detail.
+        val hiZoom = zz > 3.5f && p.ai != 0 && sr != null
         val useAi = p.ai == 2 && sr != null && up > 1.01f &&
             m.scale == 1f && zz > 5.5f && !hiZoom
         val sigma0 = estimateSigma(m.px, m.w, m.h)
